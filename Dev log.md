@@ -65,3 +65,8 @@ We connected the piezo sensor directly to a guitar amplifier to test its ability
 - **Next steps:** Complete the assembly of the drumstick and test the integrated system.
 - **Roadblocks:** The accelerometer connection is unstable, and the sensor is frequently not detected by the Daisy Seed. We have not yet found a reliable solution. Currently, restarting the board several times is our only workaround.
 
+### Additional Log — November 25
+
+- **Hardware Issue:** After returning home on November 25, I found that the device was no longer producing sound. After testing the circuit with a multimeter, I found that both Pin 6 and Pin 7 of the MCP6002 operational amplifier measured 0 V. After replacing the amplifier, the device was able to produce sound normally again.
+- **Possible Cause:** I suspect that the piezo sensor was left connected during transportation. Accidental impacts may have generated high-voltage spikes that damaged the amplifier.
+- **Lessons Learned:** Disconnect the piezo sensor during transportation and further improve the voltage protection circuit to prevent similar hardware failures.
