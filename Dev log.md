@@ -70,3 +70,9 @@ We connected the piezo sensor directly to a guitar amplifier to test its ability
 - **Hardware Issue:** After returning home on November 25, I found that the device was no longer producing sound. After testing the circuit with a multimeter, I found that both Pin 6 and Pin 7 of the MCP6002 operational amplifier measured 0 V. After replacing the amplifier, the device was able to produce sound normally again.
 - **Possible Cause:** I suspect that the piezo sensor was left connected during transportation. Accidental impacts may have generated high-voltage spikes that damaged the amplifier.
 - **Lessons Learned:** Disconnect the piezo sensor during transportation and further improve the voltage protection circuit to prevent similar hardware failures.
+
+- ### Additional Log — December 1
+
+- **Patch Update:** I updated `Drumstick_Effects_Example.maxpat` to match our project. The missing `drumstick_fx.gendsp` was replaced with the final instrument code from `Final.maxpat`, embedded inside the patch. I also removed a cord that sent the microphone straight into gen~, changed the output to true stereo, and added test controls for `tilt_pitch`, `tilt_roll` and `base_freq`. A `loadbang` now sends our Daisy target (`mydef.json`, 48 kHz, block size 48) to Oopsy.
+- **Reason:** The old patch depended on an external file that was not in the project, so gen~ would be empty on other computers. The mic cord also mixed the microphone into the sound even when the file input was selected.
+- **Next Step:** Test the patch in Max, then put `mydef.json` in the same folder and upload it to the Daisy Seed with Oopsy.
