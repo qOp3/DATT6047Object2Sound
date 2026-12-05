@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drumstick-Controlled Percussion Synthesizer — DATT4074 Object2Sound</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, sans-serif; line-height: 1.6; color: #333333; background-color: #f4f4f9; }
+.site-header { background-color: #2c3e50; color: #ffffff; text-align: center; padding: 2.5rem 1rem; }
+.site-header h1 { font-size: 2.2rem; margin-bottom: 0.5rem; }
+.site-header a { color: #ffd7a8; }
+.container { max-width: 800px; margin: 2rem auto; padding: 0 1.5rem; }
+section { background: #ffffff; padding: 2rem; margin-bottom: 1.5rem; border-radius: 8px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); scroll-margin-top: 60px; }
+h2 { color: #2c3e50; margin-bottom: 1rem; font-size: 1.5rem; }
+h3 { color: #2c3e50; margin: 1.5rem 0 0.5rem; font-size: 1.15rem; }
+p { margin-bottom: 1rem; }
+p:last-child { margin-bottom: 0; }
+img { max-width: 100%; height: auto; display: block; border-radius: 6px; margin-bottom: 0.75rem; }
+.caption, figcaption { font-size: 0.9rem; color: #666666; font-style: italic; }
+.site-footer { text-align: center; padding: 1.5rem; color: #666666; font-size: 0.9rem; }
+/* additions for this page */
+nav { position: sticky; top: 0; z-index: 2; background: #2c3e50; padding: 0.5rem 1rem; text-align: center; font-size: 0.9rem; }
+nav a { color: #ffffff; text-decoration: none; margin: 0 0.5rem; display: inline-block; }
+ul, ol { margin: 0 0 1rem 1.5rem; }
+li ul { margin-bottom: 0; }
+figure { margin: 1rem 0; }
+figure img, figure video { width: 100%; }
+figure.narrow img { max-width: 520px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.5rem 0 1rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e3e3e3; vertical-align: top; }
+th { background: #f4f4f9; }
+code { font-family: Menlo, Consolas, monospace; font-size: 0.88em; background: #f4f4f9; padding: 1px 4px; border-radius: 3px; }
+.todo { background: #fff3c4; border: 1px dashed #d4a300; padding: 1px 6px; border-radius: 4px; }
+.video { position: relative; padding-top: 56.25%; background: #f4f4f9; border-radius: 6px; margin-bottom: 1rem; }
+.video > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video .ph { display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; color: #666; }
+a { color: #c2410c; }
+.site-header .todo { color: #333; }
+.image-block img { max-height: 620px; object-fit: cover; }
+figure.portrait { max-width: 360px; margin: 1rem auto; }
+figure.portrait video { width: 100%; border-radius: 6px; display: block; margin-bottom: 0.75rem; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <h1>Drumstick-Controlled Percussion Synthesizer</h1>
+  <p>Strike a surface to start the sound. Tilt the drumstick to change it. All of the sound is generated on a Daisy Seed, with no computer running the synthesis.</p>
+  <p>Team: Piezo Instrument ·
+  Members: Yitian Qin, XingBang Tang<br>
+  DATT4074, Digital Media, York University, Fall 2026 ·
+  Code: <a href="https://github.com/qOp3/DATT6047Object2Sound">github.com/qOp3/DATT6047Object2Sound</a></p>
+</header>
+<nav>
+    <a href="#about">About</a><a href="#video">Video</a><a href="#design">System design</a>
+    <a href="#mapping">Mapping</a><a href="#patch">Patch</a><a href="#hardware">Hardware</a>
+    <a href="#iterations">Iterations</a><a href="#issues">Issues</a><a href="#future">Future</a>
+    <a href="#credits">Credits</a>
+  </nav>
+
+<main class="container">
+<section class="image-block">
+<figure class="hero">
+  <img src="imgs/instrument.jpg" alt="Open 3D-printed enclosure holding a Daisy Seed on a breadboard, an MPU-6050 motion sensor, a piezo disc and an audio jack, with a soda can attached below as a resonance chamber.">
+  <figcaption>The instrument with its lid off: a Daisy Seed and piezo preamp on a breadboard, the MPU-6050 motion sensor, the piezo disc and a 3.5&nbsp;mm audio jack inside a 3D-printed enclosure. A soda can attached below works as a resonance chamber.</figcaption>
+</figure>
+<h2>Introduction video</h2>
+<figure class="portrait">
+  <video src="imgs/video1.mp4" poster="imgs/site/video1_poster.jpg" controls preload="metadata" playsinline></video>
+  <figcaption>A 7-second introduction: the 3D-printed piezo container held against a can and tapped, testing how the pickup captures vibration through an everyday object.</figcaption>
+</figure>
+</section>
+
+<section id="about">
+<h2>Project description</h2>
+
+<h3>What it does</h3>
+<p>This is a percussion instrument that combines physical striking with synthesized sound. A piezoelectric contact pickup records the vibration of each strike. The Daisy Seed does not trigger a sample. It feeds the vibration itself into a pair of tuned resonators, so the synthesized sound keeps the timing and energy of the real hit. A soft tap gives a quiet, short tone. A hard hit gives a loud, ringing one.</p>
+<p>An MPU-6050 motion sensor reads how the drumstick is held:</p>
+<ul>
+  <li><strong>Front/back tilt</strong> sets the pitch over four octaves (55–880&nbsp;Hz).</li>
+  <li><strong>Left/right tilt</strong> sets how much the sound wobbles. It controls the depth of a chorus effect.</li>
+</ul>
+<p>A player can hit, tilt and hit again, and hear each movement change the sound.</p>
+
+<h3>Motivation and musical intent</h3>
+<p>We wanted an instrument that makes it easy to explore while playing, where the player can feel how a movement changes the sound without reading a manual. A drumstick is a familiar object with two natural gestures: striking and angling. We kept the mapping to those two gestures so that control is clear and repeatable. The resonator design came from a goal in our proposal: to keep more of the physical strike in the electronic sound, rather than replacing it with a fixed sample.</p>
+
+<h3>Intended audience and context</h3>
+<p>Live electronic percussion and small performance or installation settings. Because it runs on a Daisy Seed from USB power, it can be played without a laptop on stage. We imagine it in a solo electronic percussion set or as a hands-on gallery installation.</p>
+
+<h3>Related work</h3>
+<ul>
+  <li><a href="https://nime.org/proc/nime2025_71/">Hybrid Hand Drum</a> (Preisler &amp; Overholt, NIME 2025). A frame drum that mixes its acoustic sound with real-time digital processing on Bela, controlled by three potentiometers. Our Week 2 research started from this Hybrid Drum work. Their drum is augmented with knobs. Our instrument uses the movement of the stick itself as the control.</li>
+  <li><a href="https://nime.org/proc/nime2026_46/">Hybrid Drum: Iterative Development Toward Standalone Operation</a> (Preisler &amp; Overholt, NIME 2026). The follow-up moves to a Daisy Seed and Karplus–Strong synthesis so that no host computer is needed. This is close to our own approach: Daisy-based, resonator synthesis excited by a real strike. We differ by adding motion sensing and by building the patch in Max gen~ and flashing it with Oopsy.</li>
+  <li><a href="https://sunhou.se/sensorypercussion/drums">Sensory Percussion</a> (Sunhouse / EVANS). Sensors on acoustic drums detect where and how the drum is hit and send this to software on a computer, which plays samples and effects. It shows how much expression a strike can carry. Our instrument is much simpler, but self-contained, with no computer in the signal path.</li>
+  <li><a href="https://github.com/acids-ircam/RAVE">RAVE</a> (IRCAM). A neural network for real-time timbre transformation. We first planned to use it (Week 4) and moved away from it. See <a href="#iterations">Iterations</a>.</li>
+</ul>
+
+<h3>Getting the code and dependencies</h3>
+<ul>
+  <li>Repository: <a href="https://github.com/qOp3/DATT6047Object2Sound">github.com/qOp3/DATT6047Object2Sound</a>. The main instrument is in <code>patchers/Daisy_Instrument_Source/</code>, and a second sound engine (a stereo delay) is in <code>patchers/piezo_instrument/</code>.</li>
+  <li><a href="https://cycling74.com/products/max">Max</a> with gen~, to open and edit the patches.</li>
+  <li><a href="https://github.com/electro-smith/oopsy">Oopsy</a> (Electrosmith), to compile the gen~ patch and flash it to the Daisy Seed.</li>
+  <li>To flash: put the Daisy in bootloader mode (hold BOOT, press RESET), open the patch with <code>mydef.json</code> in the same folder, and click the Oopsy button. The patch sends <code>target mydef.json, blocksize 48, samplerate 48khz, boost 1</code> to Oopsy when it opens.</li>
+</ul>
+</section>
+
+<section id="video">
+<h2>Demonstration video</h2>
+<div class="video">
+  <iframe src="https://www.youtube.com/embed/A9Iky5SKnV0" title="Piezo Instrument demo video" allowfullscreen></iframe>
+</div>
+
+</section>
+
+<section id="design">
+<h2>System design &amp; implementation</h2>
+
+<figure>
+<svg viewBox="0 0 900 330" role="img" aria-label="Block diagram: piezo pickup to preamp to Daisy audio input; MPU-6050 to Daisy over I2C; inside the Daisy, input conditioning, gen~ resonator engine, effects; output to speaker." xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+  <g font-size="14" fill="#1d1d1f">
+    <text x="20" y="22" font-weight="600" fill="#5f6368">INPUTS</text>
+    <rect x="20" y="40" width="170" height="64" rx="8" fill="#fbe9df" stroke="#c2410c"/>
+    <text x="105" y="66" text-anchor="middle" font-weight="600">Piezo pickup</text>
+    <text x="105" y="86" text-anchor="middle" font-size="12">strike vibration</text>
+    <rect x="20" y="200" width="170" height="64" rx="8" fill="#fbe9df" stroke="#c2410c"/>
+    <text x="105" y="226" text-anchor="middle" font-weight="600">MPU-6050</text>
+    <text x="105" y="246" text-anchor="middle" font-size="12">tilt of the drumstick</text>
+
+    <rect x="230" y="40" width="150" height="64" rx="8" fill="#f6f6f4" stroke="#999"/>
+    <text x="305" y="66" text-anchor="middle" font-weight="600">Preamp</text>
+    <text x="305" y="86" text-anchor="middle" font-size="12">MCP6002 + protection</text>
+
+    <text x="420" y="22" font-weight="600" fill="#5f6368">DAISY SEED (48 kHz, block 48)</text>
+    <rect x="420" y="32" width="300" height="270" rx="10" fill="none" stroke="#555" stroke-dasharray="5 4"/>
+    <rect x="440" y="44" width="260" height="52" rx="8" fill="#f6f6f4" stroke="#999"/>
+    <text x="570" y="66" text-anchor="middle" font-weight="600">Input conditioning</text>
+    <text x="570" y="84" text-anchor="middle" font-size="12">~80 Hz high-pass, soft noise gate</text>
+    <rect x="440" y="200" width="260" height="52" rx="8" fill="#f6f6f4" stroke="#999"/>
+    <text x="570" y="222" text-anchor="middle" font-weight="600">Sensor reader (~200 Hz)</text>
+    <text x="570" y="240" text-anchor="middle" font-size="12">smoothed, ±45° → 0–1</text>
+    <rect x="440" y="112" width="260" height="72" rx="8" fill="#e6effa" stroke="#3b6fb6"/>
+    <text x="570" y="140" text-anchor="middle" font-weight="600">gen~ engine</text>
+    <text x="570" y="158" text-anchor="middle" font-size="12">resonators → tanh → lo-fi</text><text x="570" y="174" text-anchor="middle" font-size="12">→ chorus → reverb → pump</text>
+
+    <text x="760" y="22" font-weight="600" fill="#5f6368">OUTPUT</text>
+    <rect x="760" y="116" width="120" height="64" rx="8" fill="#fbe9df" stroke="#c2410c"/>
+    <text x="820" y="142" text-anchor="middle" font-weight="600">Stereo out</text>
+    <text x="820" y="162" text-anchor="middle" font-size="12">speaker / amp</text>
+  </g>
+  <g stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#a)">
+    <path d="M190 72 H228"/><path d="M380 72 H438"/>
+    <path d="M190 232 H438"/>
+    <path d="M570 96 V114"/><path d="M570 200 V182"/>
+    <path d="M700 148 H758"/>
+  </g>
+  <g font-size="12" fill="#5f6368">
+    <text x="384" y="62" font-size="11">in 1</text><text x="300" y="224">I²C, 100 kHz</text>
+    <text x="580" y="110">audio</text><text x="580" y="196">tilt_pitch, tilt_roll</text>
+  </g>
+</svg>
+<figcaption>Block diagram. The piezo signal is the sound source. The motion sensor only changes parameters.</figcaption>
+</figure>
+
+<h3>Inputs</h3>
+<ul>
+  <li><strong>Piezo contact pickup.</strong> Its signal goes through an MCP6002 op-amp preamp with input protection into Daisy audio input 1. On the Daisy, the input first passes an approximately 80&nbsp;Hz high-pass filter and a soft noise gate, so handling noise and low rumble do not excite the resonators.</li>
+  <li><strong>MPU-6050 accelerometer/gyroscope</strong>, connected over I²C (100&nbsp;kHz):
+    <ul>
+      <li>VCC to header pin 38 (3V3 Digital)</li>
+      <li>GND to pin 40</li>
+      <li>SCL to pin 12 (D11)</li>
+      <li>SDA to pin 13 (D12)</li>
+    </ul>
+    It is read about 200 times per second. Front/back and left/right tilt are calculated from the accelerometer and smoothed with a one-pole filter.</li>
+</ul>
+
+<h3>Process: the gen~ engine</h3>
+<ol>
+  <li><strong>Two comb resonators.</strong> The strike signal feeds two delay lines with feedback 0.985. Their delay times are <code>samplerate / f</code> and <code>samplerate / (2.756 × f)</code>. The second, inharmonic partial gives a struck-metal or bar character instead of a plain string tone.</li>
+  <li><strong>Saturation and lo-fi.</strong> The signal is driven ×1.2 into <code>tanh</code>, then quantized to 16 bits and held at a 24&nbsp;kHz rate for a slightly gritty, sampled edge.</li>
+  <li><strong>Chorus.</strong> A 0.25&nbsp;Hz sine LFO moves a delay around 400 samples. Left/right tilt sets the depth.</li>
+  <li><strong>Reverb.</strong> Four feedback comb filters (1422, 1491, 1557 and 1617 samples, feedback 0.9) mixed at 0.2.</li>
+  <li><strong>Pump.</strong> A 2.333&nbsp;Hz ramp (about 140 BPM) shapes the gain between 0.7 and 1, smoothed with <code>slide</code>, giving a gentle rhythmic pulse. The result is clipped and sent to both outputs.</li>
+</ol>
+
+<h3>Output</h3>
+<p>The Daisy's stereo line output drives a speaker or amplifier through a 3.5&nbsp;mm jack.</p>
+
+<h3>Second engine: stereo delay (<code>piezo_instrument</code>)</h3>
+<p>We also built a different gen~ patch, made only of gen~ objects (no codebox), that turns the same gestures into a stereo echo:</p>
+<ul>
+  <li>Front/back tilt sets the left echo time from 50 to 550&nbsp;ms. The right echo is 1.5 times longer, so echoes bounce between the speakers.</li>
+  <li>Left/right tilt sets the feedback from 0 to 0.7.</li>
+  <li>A one-pole low-pass in the feedback path (<code>tone</code>, 200–12000&nbsp;Hz, default 4000) darkens each repeat.</li>
+</ul>
+<figure>
+  <video src="imgs/delay_patch_demo.mp4" poster="imgs/site/delay_patch_demo_poster.jpg" controls preload="metadata" playsinline></video>
+  <figcaption>Screen recording (41 s): <code>piezo_instrument.maxpat</code> running in Max with the "Mic / contact mic" input selected. The WET and DRY meters, the oscilloscope and the spectrum show the signal passing through the stereo delay.</figcaption>
+</figure>
+</section>
+
+<section id="mapping">
+<h2>Interaction design &amp; mapping</h2>
+<table>
+  <tr><th>Gesture</th><th>Sensor value</th><th>Sound parameter</th><th>Curve / range</th></tr>
+  <tr><td>Strike softly or hard</td><td>Piezo audio signal</td><td>Excites the resonators directly</td><td>Louder hit = louder, longer ring. No threshold or trigger, so the strike's own envelope is kept.</td></tr>
+  <tr><td>Tilt the stick forward/back</td><td><code>tilt_pitch</code>: ±45° → 0–1</td><td>Resonator frequency</td><td>Exponential: <code>f = 220 × 2^((tilt_pitch − 0.5) × 4)</code>. 0 → 55&nbsp;Hz, 0.5 → 220&nbsp;Hz, 1 → 880&nbsp;Hz.</td></tr>
+  <tr><td>Tilt the stick left/right</td><td><code>tilt_roll</code>: ±45° → 0–1</td><td>Chorus depth</td><td>Linear: 0–300 samples (0–6.25&nbsp;ms at 48&nbsp;kHz), centre 150.</td></tr>
+  <tr><td>Twist / shake</td><td><code>twist</code>, <code>shake</code> (read but unused)</td><td>None yet</td><td>Available for future mappings.</td></tr>
+</table>
+<p><strong>Why this mapping.</strong></p>
+<ul>
+  <li><strong>Pitch is exponential</strong>, so equal tilt angles give equal musical intervals: each 22.5° of tilt is one octave.</li>
+  <li><strong>Strike strength is not mapped through a parameter.</strong> Because the vibration itself drives the sound, dynamics behave like an acoustic instrument with no extra latency or calibration step.</li>
+  <li><strong>Roll controls a secondary colour (chorus)</strong> rather than a second pitch, so the two tilt axes do not fight each other.</li>
+  <li><strong>Tilt is smoothed</strong> so that small hand shakes do not cause pitch jitter.</li>
+</ul>
+</section>
+
+<section id="patch">
+<h2>Inside the Max / gen~ patch</h2>
+
+<figure>
+  <img src="imgs/site/gen_resonator.jpg" alt="Max gen~ patcher showing parameter objects at the top, two comb resonator delays in the upper right, four reverb comb delays at the lower left, and a tanh, quantize and chorus chain in the centre.">
+  <figcaption>The gen~ engine of <code>Final.maxpat</code>.</figcaption>
+</figure>
+<p>This is the whole instrument in one gen~ patcher. Everything here is compiled to C++ and runs on the Daisy.</p>
+<ul>
+  <li><strong>Top centre:</strong> <code>param tilt_pitch</code> goes through <code>− 0.5 → × 4 → exp2</code>. That is the exponential pitch curve built from basic objects.</li>
+  <li><strong>Upper right:</strong> the two <code>delay 2000</code> objects with <code>× 0.985</code> feedback are the resonators. Their delay time is <code>samplerate</code> divided by the frequency, which ties the pitch to the real sample rate.</li>
+  <li><strong>Right side:</strong> <code>tilt_roll × 300</code> drives the chorus depth. The comment on the patch documents the formula (<code>delay = 400 + LFO × depth</code>). In an earlier version roll was routed to an object that ignored it.</li>
+  <li><strong>Lower left:</strong> the four <code>delay 2048</code> comb filters form the reverb.</li>
+</ul>
+
+<figure class="narrow">
+  <img src="imgs/site/motion_controls.jpg" alt="Three Max number boxes labelled tilt_pitch, tilt_roll and base_freq, each with a loadmess and a prepend object.">
+  <figcaption>Motion test controls in the Max test patch.</figcaption>
+</figure>
+<p>On the Daisy, the parameters come from the sensor. In Max, these number boxes send the same parameter names (<code>tilt_pitch</code>, <code>tilt_roll</code>, <code>base_freq</code>) to the same gen~. This means the mapping can be tested in Max without the Daisy connected.</p>
+
+<figure class="narrow">
+  <img src="imgs/site/oopsy_target.jpg" alt="The Oopsy panel in Max with 48kHz and block size 48 selected, BOOST enabled, and a loadbang sending a target mydef.json message.">
+  <figcaption>The Oopsy panel and the target message.</figcaption>
+</figure>
+<figure>
+  <video src="imgs/oopsy_flash.mp4" poster="imgs/site/oopsy_flash_poster.jpg" controls preload="metadata" playsinline></video>
+  <figcaption>Screen recording (50 s): <code>Final.maxpat</code> open in Max. Oopsy compiles the gen~ and flashes it to the Daisy Seed; its panel reports "compiling…", "generated code" and "flashed".</figcaption>
+</figure>
+<p>A <code>loadbang</code> sends <code>target mydef.json</code> to Oopsy. <code>mydef.json</code> is our custom hardware definition:</p>
+<ul>
+  <li>It contains a C++ MPU-6050 reader.</li>
+  <li>It maps the sensor outputs to gen~ parameter names, so Oopsy connects them automatically.</li>
+  <li>It conditions the piezo input before it reaches gen~.</li>
+</ul>
+<p>The reader also includes I²C bus recovery and retries once per second if the sensor disappears. This was our response to the connection problems described in <a href="#issues">Known issues</a>.</p>
+</section>
+
+<section id="hardware">
+<h2>Hardware</h2>
+
+<h3>Bill of materials</h3>
+<table>
+  <tr><th>Part</th><th>Qty</th><th>Role</th></tr>
+  <tr><td>Electrosmith Daisy Seed</td><td>1</td><td>Audio DSP, runs the gen~ engine and reads the sensor</td></tr>
+  <tr><td>MPU-6050 module (GY-521 breakout)</td><td>1</td><td>Accelerometer/gyroscope for tilt</td></tr>
+  <tr><td>Piezoelectric disc</td><td>1</td><td>Contact pickup for strikes</td></tr>
+  <tr><td>MCP6002 dual op-amp</td><td>1</td><td>Piezo preamp / buffer</td></tr>
+  <tr><td>Resistors, capacitors, protection parts</td><td>Assorted</td><td>Bias, gain and input protection for the piezo</td></tr>
+  <tr><td>3.5&nbsp;mm TRS jack breakout</td><td>1</td><td>Audio connection</td></tr>
+  <tr><td>Breadboard and jumper wires</td><td>1</td><td>Circuit assembly</td></tr>
+  <tr><td>3D-printed enclosure, lid, piezo container and can connector</td><td>—</td><td>Housing. STL files in <code>models/</code></td></tr>
+  <tr><td>Soda can</td><td>1</td><td>Resonance chamber</td></tr>
+  <tr><td>Striking stick</td><td>1</td><td>Used to strike the enclosure</td></tr>
+  <tr><td>USB cable, powered speaker or amplifier</td><td>—</td><td>Power and listening</td></tr>
+</table>
+
+<h3>Build and fabrication</h3>
+<figure>
+  <img src="imgs/Weixin Image_20261101210758_34_2.jpg" alt="Two grey 3D-printed parts: a round lid, and a round piezo container with a cylindrical handle.">
+  <figcaption>3D-printed piezo container with handle, and its lid.</figcaption>
+</figure>
+<p>All housings were modelled and 3D-printed by the team (see <code>models/</code>):</p>
+<ul>
+  <li><code>piezo_containerV1</code>, <code>coverV1</code>, <code>covervV2</code>, <code>handleV1</code>, <code>01_body</code>, <code>02_soundboard</code>.</li>
+  <li>The container is sized to the piezo disc and has a slot for the wire.</li>
+  <li>The main enclosure holds the breadboard and has a removable lid.</li>
+  <li>In Week 10 we added a printed connector that joins a soda can to the electronics as a resonance chamber.</li>
+</ul>
+<figure class="narrow">
+  <img src="imgs/site/with_amp.jpg" alt="The closed instrument: a white 3D-printed enclosure with a soda can attached on top, wired to a small guitar amplifier, while one hand holds the can and another holds a stick.">
+  <figcaption>The finished instrument, closed and connected to an amplifier. One hand holds the can; the other strikes with a stick.</figcaption>
+</figure>
+<figure>
+  <img src="imgs/site/exterior.jpg" alt="Close-up of hands holding the closed enclosure and the attached soda can on a table.">
+  <figcaption>Close-up: holding the enclosure and the can while playing.</figcaption>
+</figure>
+</section>
+
+<section id="iterations">
+<h2>Iterative refinement</h2>
+
+<h3>Development timeline (from our Dev log)</h3>
+<table>
+  <tr><th>When</th><th>What happened</th></tr>
+  <tr><td>Week 2</td><td>Researched the Hybrid Drum project and planned a drumstick interface using piezo and motion sensors. Learned that piezo readings represent relative strike intensity.</td></tr>
+  <tr><td>Week 3</td><td>Formed the group and discussed the concept and possible technical approaches.</td></tr>
+  <tr><td>Week 4</td><td>Researched RAVE for AI-based sound generation in Max, and made an initial equipment list.</td></tr>
+  <tr><td>Week 5</td><td>Piezo components arrived. Started designing a preamplifier circuit and a 3D-printable drumstick sized to the piezo.</td></tr>
+  <tr><td>Week 6</td><td>Started assembling the amplifier and protection circuits. Measured piezo peaks of about 18&nbsp;V. Printed piezo container V1; the lid would not close over the wires.</td></tr>
+  <tr><td>Week 7</td><td>Designed lid V2 and continued the drumstick. Tested the piezo straight into a guitar amplifier, with promising results.</td></tr>
+  <tr><td>Week 8</td><td>Built a Max prototype with playlist and microphone inputs, effects, rhythm controls and recording. It produced no sound in our setup.</td></tr>
+  <tr><td>Week 9</td><td>Simplified the patch to one left-to-right screen with three tone knobs and before/after recording. Found that striking an object instead of the piezo reduces voltage spikes.</td></tr>
+  <tr><td>Week 10</td><td>Added the accelerometer and motion control. Redesigned the printed parts to use a soda can as a resonance chamber. The sensor connection to the Daisy Seed was unstable.</td></tr>
+  <tr><td>November 25</td><td>The device went silent. The MCP6002 op-amp measured 0&nbsp;V on pins 6 and 7; replacing it fixed the problem.</td></tr>
+  <tr><td>December 1</td><td>Updated the Max test patch so it uses the final instrument code and the Daisy target.</td></tr>
+</table>
+<p>The sections below expand on the most important of these steps.</p>
+
+<h3>1. From AI timbre transfer to a resonator on the Daisy</h3>
+<p>In Week 4 we researched RAVE in Max for AI-based timbre transformation and planned to test it with pretrained models. RAVE runs in Max on a computer, and it had not yet been tested with the physical piezo.</p>
+<p>Our proposal set a different goal: the Daisy should generate the sound with no computer running the synthesis. It also suggested using the captured vibration to excite a resonator or Karplus–Strong model. The final instrument follows that plan. The sound engine is built in gen~, which Oopsy compiles for the Daisy, and RAVE is not part of it.</p>
+
+<h3>2. Piezo housing: V1 → V2 → soda-can resonator</h3>
+<figure class="narrow">
+  <img src="imgs/pieze_container_V1.jpg" alt="First version of the 3D-printed piezo container.">
+  <figcaption>Piezo container, version 1.</figcaption>
+</figure>
+<ul>
+  <li><strong>V1:</strong> the first container left no room for the wires, so the lid could not close.</li>
+  <li><strong>V2 (Week 7):</strong> we redesigned the lid with space for wiring.</li>
+  <li><strong>Week 10:</strong> we redesigned the parts again so that a soda can could be attached as a resonance chamber, which changes the acoustic colour of what the piezo picks up.</li>
+</ul>
+
+<h3>3. Protecting the input</h3>
+<figure class="narrow">
+  <img src="imgs/piezo_with_speaker.jpg" alt="Piezo sensor connected directly to a guitar amplifier for testing.">
+  <figcaption>Early test: the piezo connected straight to a guitar amplifier.</figcaption>
+</figure>
+<ul>
+  <li>We measured piezo peaks of about 18&nbsp;V when the disc was struck directly, far above what the Daisy input can take. This led to the protection circuit.</li>
+  <li>We also found that striking an object the piezo is attached to, instead of the piezo itself, reduces the spikes.</li>
+  <li>On November 25 the device went silent. A multimeter showed 0&nbsp;V on pins 6 and 7 of the MCP6002. Replacing the op-amp fixed it. We believe impacts during transport, with the piezo still connected, damaged it.</li>
+</ul>
+
+<h3>4. From laptop patch to standalone firmware</h3>
+<ul>
+  <li><strong>Week 8:</strong> the first Max prototype ran on a laptop, with playlist and microphone inputs, audio effects, rhythm controls and recording. In our setup it produced no sound, and we could not confirm the cause.</li>
+  <li><strong>Week 9:</strong> we simplified the patch: input, three tone knobs, recording and output arranged left to right on one screen. We added a way to record the same four seconds before and after processing, to hear exactly what the tone controls change.</li>
+  <li><strong>Week 10:</strong> we added the accelerometer and motion control.</li>
+  <li><strong>Final version:</strong> the same signal chain lives inside one gen~ and is flashed to the Daisy with Oopsy.</li>
+  <li>The Max test patch remains as a development tool.</li>
+</ul>
+</section>
+
+<section id="issues">
+<h2>What worked, what didn't &amp; known issues</h2>
+<ul>
+  <li><strong>Worked:</strong>
+    <ul>
+      <li>The piezo picks up vibration well. Our first test straight into a guitar amplifier was already promising (Week 7).</li>
+      <li>Using the piezo signal directly as the excitation, so each strike's loudness and timing carry into the sound.</li>
+      <li>Attaching the piezo to an object and striking the object, rather than the piezo, reduced voltage spikes (Week 9).</li>
+    </ul>
+  </li>
+  <li><strong>Unreliable sensor connection.</strong> The MPU-6050 was often not detected by the Daisy, and restarting the board several times was our only workaround. We added I²C bus recovery and automatic retries to the reader.</li>
+  <li><strong>Piezo voltage spikes</strong> can damage the front end. Disconnect the piezo when transporting the instrument, and improve the protection circuit.</li>
+  <li><strong>An earlier mapping bug.</strong> In an earlier version of the patch (<code>week1</code>), left/right tilt was routed to an object with no inlet for it, so roll did nothing. The final patch routes it to chorus depth.</li>
+  <li><strong>Delay engine:</strong>
+    <ul>
+      <li>Delay time is not smoothed, so tilting while echoes ring produces pitch glides.</li>
+      <li><code>tone</code> has no sensor mapping, so on the Daisy it stays at 4000&nbsp;Hz.</li>
+      <li>With default settings the second echo is about 1/7 of the first.</li>
+    </ul>
+  </li>
+  <li><strong>Lessons learned:</strong>
+    <ul>
+      <li>Measure signal levels before designing circuits.</li>
+      <li>Leave room for wires in every printed part.</li>
+      <li>Keep a desktop test patch that uses the same parameter names as the hardware.</li>
+    </ul>
+  </li>
+</ul>
+</section>
+
+<section id="future">
+<h2>Future work</h2>
+<ul>
+  <li>Map <code>twist</code> and <code>shake</code>, which are already read but unused. For example, shake could add noise or damping, and twist could control reverb size.</li>
+  <li>Move the circuit from the breadboard to a soldered protoboard or PCB, with sockets for repair.</li>
+  <li>Battery power and a wireless sensor link, so the stick has no cable.</li>
+  <li>More than one striking surface, or a piezo inside the stick itself.</li>
+  <li>A switch on the instrument to change between the resonator engine and the delay engine.</li>
+</ul>
+</section>
+
+<section id="credits">
+<h2>Credits &amp; acknowledgements</h2>
+
+<h3>Individual contributions</h3>
+<table>
+  <tr><th>Name</th><th>Contribution</th></tr>
+  <tr><td>XingBang Tang, Yitian Qin</td><td>Circuit design and assembly, 3D modelling</td></tr>
+  <tr><td>Yitian Qin, XingBang Tang</td><td>Max/gen~ patch, Oopsy and mydef.json</td></tr>
+  <tr><td>Yitian Qin, XingBang Tang</td><td>Testing, video recording and editing</td></tr>
+</table>
+
+<h3>Borrowed code, libraries and media</h3>
+<ul>
+  <li><a href="https://github.com/electro-smith/oopsy">Oopsy</a> and <a href="https://github.com/electro-smith/libDaisy">libDaisy</a> by Electrosmith: compiling and flashing gen~ to the Daisy Seed.</li>
+  <li>Gen export runtime (<code>gen_dsp/</code>) by Cycling '74. It is dual-licensed under the Cycling '74 License for Max-Generated Code for Export or GPLv3. See the file headers.</li>
+  <li><code>json.c</code> / <code>json_builder.c</code> by James McLaughlin (BSD-2-Clause), part of the Gen export.</li>
+  <li>Tutorials:
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=JrN4HSJadNM">Build Your First (Good!) Contact Microphone</a></li>
+      <li><a href="https://www.youtube.com/watch?v=avb4YuP4c6M">Piezoelectric Sensor</a></li>
+      <li><a href="https://www.youtube.com/watch?v=FpsIsfk8D5A">Piezo Pickup for Acoustic Guitar</a></li>
+      <li><a href="https://forum.ircam.fr/article/detail/tutorial-neural-synthesis-in-max-8-with-rave/">Neural Synthesis in Max 8 with RAVE (IRCAM)</a></li>
+    </ul>
+  </li>
+  <li>Test audio <code>patchers/jtwayne-pianos-by-jtwayne-7-174717.mp3</code>: piano track by jtwayne, downloaded from <a href="https://pixabay.com/music/">Pixabay</a> (Pixabay Content License). Used only for testing the patch.</li>
+</ul>
+
+<h3>License</h3>
+<p>This project is released under:</p>
+<ul>
+  <li>Our patches, <code>mydef.json</code> and code: <a href="https://opensource.org/license/mit">MIT License</a>.</li>
+  <li>Photos, video, 3D models and this documentation: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+  <li>Third-party files keep their own licences (see above).</li>
+</ul>
+
+<footer class="site-footer">
+  <p>&copy; 2026 Piezo Instrument. DATT4074, York University.</p>
+</footer>
+</body>
+</html>
