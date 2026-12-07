@@ -45,11 +45,18 @@
 We connected the piezo sensor directly to a guitar amplifier to test its ability to capture vibrations and produce sound. The results were promising.
 
 ![Piezo sensor connected to a guitar amplifier](imgs/piezo_with_speaker.jpg)
-## Week 8 — Max Development and Audio Troubleshooting
+## Week 8 — Max Development, RAVE Testing, and Audio Troubleshooting
+
 - **Progress:** We developed the Max prototype with playlist and microphone inputs, connected audio effects, rhythm controls, and recording. We also changed the interface to a basic Max style and organised the objects and patch cords.
 - **Insights:** We learned how audio signals and control messages work together. Clearer connections make the processing chain easier to understand and troubleshoot.
-- **Next steps:** Check the loaded audio file, DSP, volume, and output device settings to locate the no-sound problem. Then test microphone processing and prepare for sensor integration.
+- **Next steps:** Check the loaded audio file, DSP, volume, and output device settings to locate the no-sound problem. Continue developing conventional DSP-based audio effects, test microphone processing, and prepare for sensor integration.
 - **Roadblocks:** The Max patch is not producing sound in our current setup, and the cause has not been confirmed. The connection between the physical sensors and Max still needs testing.
+
+### RAVE Testing and Design Decision
+
+We also tested RAVE for AI-based sound generation. However, we noticed significant latency even when running it on a PC. We also found that each pretrained model tended to produce sounds with a particular timbral character. Even when we tested different impact sounds, the output remained within a similar sound style and did not produce the unexpected or diverse sound effects we had hoped for.
+
+Considering the latency and limited sound diversity observed during our tests, we decided to stop using RAVE and focus on conventional DSP-based audio processing. This approach would give us more direct control over sound transformation and better suit the real-time interaction requirements of our instrument.
 ## Week 9 — Simplifying the Max Patch and Comparing Audio
 
 - **Progress:** We arranged the input, tone controls, recording, and output from left to right on one screen. We kept three tone knobs and added a way to record the same four seconds before and after processing.
