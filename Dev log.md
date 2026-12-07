@@ -92,3 +92,5 @@ Considering the latency and limited sound diversity observed during our tests, w
 - **Documentation:** We started the project website for GitHub Pages, based on this Dev log, our proposal and the patch files.
 - **Next Steps:** Put the Daisy Seed into bootloader mode and upload `piezo_instrument.maxpat`. Record audio directly from the Daisy output for the website. Check whether the I²C bus recovery in `mydef.json` solves the unstable accelerometer connection.
 - **Roadblocks:** `tone` is not yet mapped to a sensor, so on the Daisy it stays at 4000 Hz. The delay time is not smoothed, so tilting while echoes are ringing produces pitch glides.
+
+![Final project](imgs/instrument.jpg)
