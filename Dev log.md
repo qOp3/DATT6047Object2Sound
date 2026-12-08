@@ -71,9 +71,15 @@ Considering the latency and limited sound diversity observed during our tests, w
 - **Roadblocks:** We still need to confirm that the updated patch plays sound on our setup and receives a clear signal from the piezo sensor.
 
 ## Week 10 — Optimizing the Max Patch and Integrating the Accelerometer
-- **Progress:** We added an accelerometer and implemented corresponding motion-control functionality in the Max patch. We also redesigned the 3D-printed components, using a soda can as a resonance chamber and a custom 3D-printed connector to attach the can to the electronic components.
-- **Insights:** The accelerometer introduces an additional way to control sound through movement. Using a soda can as a resonance chamber also allows us to explore different acoustic properties.
+
+- **Progress:** We added an accelerometer and implemented corresponding motion-control functionality in the Max patch. We also redesigned the 3D-printed components, using a soda can as a resonance chamber and a custom 3D-printed connector to attach the can to the electronic components. Additionally, we created a 3D Gaussian Splatting (3DGS) model of the circuit to document the wiring and component layout, providing a visual reference for future circuit reassembly.
+
+  [Interactive 3DGS Circuit Model](https://superspl.at/scene/47c99ddb)
+
+- **Insights:** The accelerometer introduces an additional way to control sound through movement. Using a soda can as a resonance chamber also allows us to explore different acoustic properties. The 3DGS model provides an intuitive way to document the physical circuit and inspect its connections from different angles.
+
 - **Next steps:** Complete the assembly of the drumstick and test the integrated system.
+
 - **Roadblocks:** The accelerometer connection is unstable, and the sensor is frequently not detected by the Daisy Seed. We have not yet found a reliable solution. Currently, restarting the board several times is our only workaround.
 
 ### Additional Log — November 25
