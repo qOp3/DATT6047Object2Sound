@@ -1,6 +1,10 @@
 # Drumstick Controlled Music and Audio Processing
 
 ## Week 1 — Research and Initial Design
+- **Progress:** We researched existing percussion-based and gesture-controlled digital instruments for inspiration and sketched an initial concept for a drumstick that controls music and audio processing. We outlined the basic system: sensors on the drumstick capture strikes and movement, and the signals are sent to software that shapes the sound.
+- **Insights:** We learned that a drumstick interface should capture both how hard it is struck and how it moves, so the design will likely need more than one type of sensor.
+- **Next steps:** Study reference projects in more detail, choose candidate sensors, and start exploring audio processing and rhythm control in Max.
+- **Roadblocks:** The project is still at the concept stage, and we have not yet chosen the specific hardware or software tools.
 
 ## Week 2 — Max Audio Processing and Rhythm Control
 - Progress: We researched the Hybrid Drum project and planned a drumstick interface using piezo and motion sensors.
